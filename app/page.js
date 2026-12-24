@@ -15,7 +15,7 @@ function VehicleCard({vehicle,index}) {
       <h3>{vehicle.name}</h3>
       <p>{vehicle.description}</p>
       <div className="vehicle-meta"><span>♙ {vehicle.seats} seats</span><span>◷ {vehicle.transmission}</span></div>
-      <div className="vehicle-footer"><small>{getHourlyRate(vehicle) !== null ? "₹" + getHourlyRate(vehicle) + " / hour" : "Enquire for pricing"}</small><a href={whatsappUrl(message)} target="_blank" rel="noreferrer">Enquire on WhatsApp ↗</a></div>
+      <div className="vehicle-footer">{getHourlyRate(vehicle) !== null && <small>₹{getHourlyRate(vehicle)} / hour</small>}<a href={whatsappUrl(message)} target="_blank" rel="noreferrer">Enquire on WhatsApp ↗</a></div>
     </div>
   </article>;
 }
