@@ -2,6 +2,8 @@ import {ArrowRight,CheckCircle2,Clock3,MapPin,ShieldCheck,Sparkles} from "lucide
 import {fleet,whatsappUrl,businessLocation,getHourlyRate} from "@/lib/config";
 import {createClient as createSupabaseServer} from "@/lib/supabase/server";
 
+export const dynamic = "force-dynamic";
+
 function VehicleCard({vehicle,index}) {
   const message="Hi Chalo Riders! I want to enquire about renting "+vehicle.name+" (unit "+(index+1)+"). Please share availability, rental price and terms.";
   return <article className="vehicle-card">
