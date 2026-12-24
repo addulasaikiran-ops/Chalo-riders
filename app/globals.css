@@ -16,3 +16,10 @@ html{scroll-padding-top:90px}body{background:var(--cream);color:var(--ink);font-
 @media(max-width:370px){.header-cta{display:none}.hero h1{font-size:45px}.sheet-fields{grid-template-columns:1fr}.duration-field{grid-column:auto}}
 
 @media(min-width:700px){.sheet-backdrop{align-items:center}.enquiry-sheet{max-height:85vh}}
+
+/* Direct call actions beside WhatsApp contact links. */
+.call-hero-button{border-color:#ffffff70}
+.cta-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-call{background:#fffdf8;color:var(--forest);border:1px solid #d9ded2}
+.btn-call:hover{background:#fff}
+@media(max-width:600px){.cta-actions{width:100%}.cta-actions .btn{flex:1}.hero-actions .call-hero-button{flex:1}}
