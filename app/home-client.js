@@ -1,8 +1,8 @@
 "use client";
 
 import {useEffect,useMemo,useState} from "react";
-import {ArrowRight,Check,ChevronDown,Clock3,MapPin,Menu,MessageCircle,ShieldCheck,Sparkles, X} from "lucide-react";
-import {getHourlyRate,whatsappUrl} from "@/lib/config";
+import {ArrowRight,Check,ChevronDown,Clock3,MapPin,Menu,MessageCircle,Phone,ShieldCheck,Sparkles, X} from "lucide-react";
+import {callUrl,getHourlyRate,whatsappUrl} from "@/lib/config";
 
 const categories=["All rides","Scooters","Bikes","SUV"];
 const durations=[1,2,3,4,6,8,12];
@@ -70,7 +70,7 @@ export default function HomeClient({vehicles,businessLocation}){
           <span className="eyebrow"><Sparkles size={14}/> YOUR LOCAL RIDE PARTNER</span>
           <h1>Good roads.<br/>Great plans.<br/><span>Let's Chalo.</span></h1>
           <p>Pick a ride for your everyday plans or your next little adventure. Choose your date, check an estimate and talk to our team directly.</p>
-          <div className="hero-actions"><a className="btn btn-sun" href="#fleet">Explore the fleet <ArrowRight size={16}/></a><a className="btn btn-ghost" href={whatsappUrl("Hi Chalo Riders! Help me choose a rental vehicle.")} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Chat with us</a></div>
+          <div className="hero-actions"><a className="btn btn-sun" href="#fleet">Explore the fleet <ArrowRight size={16}/></a><a className="btn btn-ghost" href={whatsappUrl("Hi Chalo Riders! Help me choose a rental vehicle.")} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp us</a><a className="btn btn-ghost call-hero-button" href={callUrl}><Phone size={16}/> Call us</a></div>
           <div className="hero-proof"><span><Check size={14}/> WhatsApp-first booking</span><span><Check size={14}/> Date-based estimates</span></div>
         </div>
         <div className="hero-art" aria-label="Illustration of a scooter ready for a ride"><div className="hero-sun"></div><div className="hero-ride-photo"><span>🛵</span></div><div className="hero-sticker">YOUR NEXT RIDE<br/><b>STARTS HERE ↗</b></div><div className="road-dash"></div></div>
@@ -85,7 +85,7 @@ export default function HomeClient({vehicles,businessLocation}){
       <section className="ride-ideas"><div><span className="kicker">A RIDE FOR EVERY PLAN</span><h2>Small errands.<br/>Big detours.</h2><p>From getting around town to making a day of the drive, choose a vehicle that fits your plan.</p></div><div className="idea-stack"><div className="idea-card idea-one"><span>01 / CITY DAYS</span><b>Quick runs, easy rides.</b><small>Find your everyday two-wheeler.</small></div><div className="idea-card idea-two"><span>02 / OPEN ROADS</span><b>Take the scenic route.</b><small>Make a little more room for adventure.</small></div></div></section>
       <section className="section how-section" id="how-it-works"><div className="section-head"><div><span className="kicker">HOW IT WORKS</span><h2>Three steps. Then go.</h2></div><p className="section-sub">No complicated checkout. Talk directly with our team and get the details confirmed before you ride.</p></div><div className="steps"><div className="step"><b>01</b><h3>Choose your ride</h3><p>Browse the fleet and pick the vehicle that suits your plan.</p></div><div className="step"><b>02</b><h3>Share your details</h3><p>Choose your pickup date, time and rental duration in the enquiry sheet.</p></div><div className="step"><b>03</b><h3>Confirm & ride</h3><p>Our team confirms availability, final price, documents and pickup details.</p></div></div></section>
       <section className="section faq-section" id="faq"><div className="section-head"><div><span className="kicker">GOOD TO KNOW</span><h2>Quick answers.</h2></div><p className="section-sub">Need something else? Our team can help on WhatsApp.</p></div><div className="faq-list">{faqs.map(([q,a],i)=><div className="faq-item" key={q}><button aria-expanded={faqOpen===i} onClick={()=>setFaqOpen(faqOpen===i?-1:i)}><span>{q}</span><ChevronDown className={faqOpen===i?"rotated":""} size={18}/></button>{faqOpen===i&&<p>{a}</p>}</div>)}</div></section>
-      <section className="cta-panel" id="contact"><div><span className="kicker">READY WHEN YOU ARE</span><h2>Where will the road take you?</h2><p>Tell us what you have in mind. We'll help you find the right ride.</p></div><a className="btn btn-dark" href={whatsappUrl("Hi Chalo Riders! I want to enquire about a rental. Please share availability and details.")} target="_blank" rel="noreferrer">Start a WhatsApp chat <ArrowRight size={16}/></a></section>
+      <section className="cta-panel" id="contact"><div><span className="kicker">READY WHEN YOU ARE</span><h2>Where will the road take you?</h2><p>Tell us what you have in mind. We'll help you find the right ride.</p></div><div className="cta-actions"><a className="btn btn-dark" href={whatsappUrl("Hi Chalo Riders! I want to enquire about a rental. Please share availability and details.")} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp us</a><a className="btn btn-call" href={callUrl}><Phone size={16}/> Call us</a></div></section>
       <footer className="footer"><Brand/><span>© {new Date().getFullYear()} Chalo Riders. Ride safe, ride happy.</span><a href="/admin/login">Admin access</a></footer>
     </div>
     <nav className="mobile-bottom-nav" aria-label="Quick navigation"><a href="#"><span>⌂</span>Home</a><a href="#fleet"><span>◉</span>Fleet</a><a href={whatsappUrl("Hi Chalo Riders! I need help with a rental.")} target="_blank" rel="noreferrer"><MessageCircle size={17}/>Chat</a></nav>
