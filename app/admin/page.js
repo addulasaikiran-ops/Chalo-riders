@@ -1,7 +1,31 @@
-import Link from "next/link";import {requireAdmin} from "@/lib/admin";import LogoutButton from "./logout-button";import {createBooking,updateBookingStatus,updateVehicleStatus} from "./actions";
-export const dynamic="force-dynamic";
-function date(value){return value?new Intl.DateTimeFormat("en-IN",{dateStyle:"medium"}).format(new Date(value)):"Date not set";}
-export default async function AdminDashboard(){const {supabase,admin}=await requireAdmin();const [vr,br]=await Promise.all([supabase.from("vehicles").select("id,name,category,status,sort_order").order("sort_order"),supabase.from("bookings").select("id,customer_name,customer_phone,vehicle_name,start_date,end_date,status,created_at").order("created_at",{ascending:false}).limit(50)]);const vehicles=vr.data||[],bookings=br.data||[],available=vehicles.filter(v=>v.status==="available").length,pending=bookings.filter(b=>b.status==="pending").length,error=vr.error||br.error;return <main className="admin-shell"><div className="admin-top"><div className="container site-header"><Link className="brand" href="/"><span className="brand-mark">↗</span><span>chalo<span style={{color:"#789044"}}>riders.</span></span></Link><div style={{display:"flex",alignItems:"center",gap:14}}><span style={{fontSize:12,color:"#718077"}}>{admin.display_name||admin.role}</span><LogoutButton/></div></div></div><div className="admin-content"><span className="kicker">Operations overview</span><h1 style={{fontSize:36,letterSpacing:-2,margin:"8px 0"}}>Your fleet, at a glance.</h1><p style={{color:"#78857d",fontSize:13}}>Private dashboard · Data is read from your connected Supabase database.</p>{error&&<div className="form-error">Database tables are not ready. Apply the SQL migration in supabase/migrations. {error.message}</div>}<div className="admin-grid"><div className="stat-card"><span>Total fleet units</span><strong>{vehicles.length}</strong></div><div className="stat-card"><span>Marked available</span><strong>{available}</strong></div><div className="stat-card"><span>Pending records</span><strong>{pending}</strong></div></div>
-<section className="admin-panel"><h2>Add a WhatsApp booking record</h2><p style={{color:"#78857d",fontSize:12,marginTop:-8}}>After confirming the details with a customer on WhatsApp, record the rental here.</p><form action={createBooking} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(155px,1fr))",gap:12}}><label className="form-label">Customer name<input className="form-input" name="customer_name" required maxLength={100}/></label><label className="form-label">Phone number<input className="form-input" name="customer_phone" required type="tel" maxLength={20}/></label><label className="form-label">Vehicle<select className="form-input" name="vehicle_id" required defaultValue=""><option value="" disabled>Select vehicle</option>{vehicles.filter(v=>v.status==="available").map(v=><option key={v.id} value={v.id}>{v.name} · {v.id.slice(-2)}</option>)}</select></label><label className="form-label">Pickup date<input className="form-input" name="start_date" type="date" required/></label><label className="form-label">Return date<input className="form-input" name="end_date" type="date" required/></label><div style={{display:"flex",alignItems:"end"}}><button className="btn btn-dark" style={{width:"100%",border:0,cursor:"pointer"}} disabled={!vehicles.some(v=>v.status==="available")}>Add record</button></div></form></section>
-<section className="admin-panel"><h2>Fleet status · {vehicles.length} units</h2>{vehicles.length===0&&<p>No vehicles found. Apply the migration to seed the fleet.</p>}{vehicles.map(v=><div className="data-row" key={v.id}><div><strong>{v.name}</strong><small>{v.category} · {v.id}</small><span className={"status "+v.status}>{v.status}</span></div><form action={updateVehicleStatus}><input type="hidden" name="vehicle_id" value={v.id}/><input type="hidden" name="status" value={v.status==="available"?"unavailable":"available"}/><button className="admin-action">{v.status==="available"?"Turn OFF":v.status==="unavailable"?"Turn ON":"Mark available"}</button></form></div>)}</section>
-<section className="admin-panel"><h2>Recent booking records</h2>{bookings.length===0&&<p style={{color:"#78857d",fontSize:12}}>No records yet. WhatsApp enquiries are handled directly with customers; add confirmed rental enquiries above.</p>}{bookings.map(b=><div className="data-row" key={b.id}><div><strong>{b.customer_name} · {b.vehicle_name}</strong><small>{b.customer_phone} · {date(b.start_date)} – {date(b.end_date)}</small><span className={"status "+b.status}>{b.status}</span></div>{b.status==="pending"&&<div style={{display:"flex",gap:6}}><form action={updateBookingStatus}><input type="hidden" name="booking_id" value={b.id}/><input type="hidden" name="status" value="confirmed"/><button className="admin-action">Confirm</button></form><form action={updateBookingStatus}><input type="hidden" name="booking_id" value={b.id}/><input type="hidden" name="status" value="rejected"/><button className="admin-action">Reject</button></form></div>}</div>)}</section><p style={{marginTop:20,fontSize:11,color:"#89948c"}}>Access is controlled by the admin_users allowlist and database row-level security. A hidden URL is not the security boundary.</p></div></main>;}
+import { requireAdmin } from "@/lib/admin";
+import Dashboard from "./dashboard";
+import { createBooking, updateBookingStatus, updateVehicleStatus } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+const COLUMNS = "id,customer_name,customer_phone,vehicle_id,vehicle_name,start_date,end_date,status,created_at";
+const FILTERS = ["active", "pending", "confirmed", "completed", "cancelled", "rejected", "all"];
+
+export default async function AdminPage({ searchParams }) {
+  const { supabase, admin } = await requireAdmin();
+  const { show } = await searchParams;
+  const filter = FILTERS.includes(show) ? show : "active";
+
+  let history = supabase.from("bookings").select(COLUMNS).order("created_at", { ascending: false }).limit(50);
+  if (!["active", "all"].includes(filter)) history = history.eq("status", filter);
+
+  const [vr, ar, hr] = await Promise.all([
+    supabase.from("vehicles").select("id,name,category,status,sort_order").order("sort_order"),
+    supabase.from("bookings").select(COLUMNS).in("status", ["pending", "confirmed"]).order("start_date").limit(500),
+    history,
+  ]);
+
+  return (
+    <Dashboard admin={admin} filter={filter}
+      vehicles={vr.data || []} active={ar.data || []} history={hr.data || []}
+      today={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date())}
+      error={(vr.error || ar.error || hr.error)?.message}
+      actions={{ createBooking, updateBookingStatus, updateVehicleStatus }} />
+  );
+}
