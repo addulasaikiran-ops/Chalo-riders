@@ -1,5 +1,5 @@
 import {ArrowRight,CheckCircle2,Clock3,MapPin,ShieldCheck,Sparkles} from "lucide-react";
-import {fleet,whatsappUrl,businessLocation} from "@/lib/config";
+import {fleet,whatsappUrl,businessLocation,getHourlyRate} from "@/lib/config";
 import {createClient as createSupabaseServer} from "@/lib/supabase/server";
 
 function VehicleCard({vehicle,index}) {
@@ -13,7 +13,7 @@ function VehicleCard({vehicle,index}) {
       <h3>{vehicle.name}</h3>
       <p>{vehicle.description}</p>
       <div className="vehicle-meta"><span>♙ {vehicle.seats} seats</span><span>◷ {vehicle.transmission}</span></div>
-      <div className="vehicle-footer"><small>Ask for today's rate</small><a href={whatsappUrl(message)} target="_blank" rel="noreferrer">Enquire on WhatsApp ↗</a></div>
+      <div className="vehicle-footer"><small>{getHourlyRate(vehicle) !== null ? "₹" + getHourlyRate(vehicle) + " / hour" : "Enquire for pricing"}</small><a href={whatsappUrl(message)} target="_blank" rel="noreferrer">Enquire on WhatsApp ↗</a></div>
     </div>
   </article>;
 }
@@ -42,7 +42,7 @@ export default async function HomePage() {
     </section>
     <div className="trust-row"><span><CheckCircle2 size={15}/> Easy WhatsApp booking</span><span><ShieldCheck size={15}/> Clear rental terms</span><span><Clock3 size={15}/> Quick response</span><span><MapPin size={15}/> {businessLocation}</span></div>
     <section className="section" id="fleet">
-      <div className="section-head"><div><span className="kicker">Find your perfect ride</span><h2>Pick your wheels.</h2></div><p className="section-sub">A small, carefully maintained fleet for everyday rides and special plans. Ask us for current availability and pricing.</p></div>
+      <div className="section-head"><div><span className="kicker">Find your perfect ride</span><h2>Pick your wheels.</h2></div><p className="section-sub">A small, carefully maintained fleet for everyday rides and special plans. Hourly rates update automatically based on the current date. Contact us for availability and rental terms.</p></div>
       {visibleFleet.length?<div className="vehicle-grid">{visibleFleet.map((v,i)=><VehicleCard key={v.id} vehicle={v} index={i}/>)}</div>:<p className="section-sub">No vehicles are currently marked available. Message us to ask about upcoming availability.</p>}
     </section>
     <section className="section" id="how-it-works">
