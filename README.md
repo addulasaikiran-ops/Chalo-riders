@@ -1,9 +1,10 @@
 # Chalo Riders
 
-Mobile-first vehicle rental website with WhatsApp-first customer enquiries and a protected admin dashboard.
+Vehicle rental website with an hourly price estimator, WhatsApp booking and a protected admin dashboard.
 
 ## Included
-- Responsive customer landing page and fleet cards.
+- Customer page with fleet, weekday and weekend rates and common questions.
+- Price estimator: part hours round up, and each hour is charged at the rate of the day it starts on (India time). Confirm this rule matches how you bill.
 - WhatsApp click-to-chat configured for the supplied business number.
 - Private admin sign-in with Supabase Auth and server-side admin allowlist verification.
 - Admin fleet availability/maintenance controls and booking status management.
@@ -18,7 +19,7 @@ Next.js 15 App Router, JavaScript, React 19, Tailwind CSS, Supabase Auth/Postgre
 ## Run locally (Windows PowerShell)
 Requires Node.js 20.9+.
 
-1. Clone the repository and checkout `feature/chalo-riders-platform`.
+1. Clone the repository.
 2. Install packages: `npm install`
 3. Copy environment template: `Copy-Item .env.example .env.local`
 4. Add the Supabase publishable key from the Chalo Riders project settings. The project URL and business WhatsApp number are prefilled.
@@ -44,7 +45,10 @@ Configured number: **+91 91770 4364** (WhatsApp link digits: `919177704364`). Ch
 - Confirm scooter model names, pickup location, business hours and support contact.
 - Approve prices, deposits, late-return/fuel rules, cancellation terms, ID/licence requirements and handover checklist.
 - Review SQL/RLS and run `npm run build` after environment setup.
-- Deployment is intentionally not configured or triggered; obtain explicit owner approval first.
 
-## Data safety
-The application is being developed on `feature/chalo-riders-platform`; the default branch contains only the initial README. No existing business data was overwritten. No live Supabase project was accessed or modified because the target project is not present in the currently connected Supabase accounts. The migration uses create-if-not-exists, idempotent policy replacement and insert-on-conflict-do-nothing; review it before applying if an existing database already has objects with these names.
+## Vehicle photos
+The photos in `lib/config.js` are linked from other companies' websites. Replace them with photos of your own vehicles.
+
+## Known gaps
+- Double booking is checked in the admin action only, not enforced by a database constraint.
+- Bookings are recorded by date, while the estimator works by the hour.
