@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { estimateRental, freeUnits, getRates, whatsappUrl } from "@/lib/config";
+import { Phone } from "lucide-react";
+import { businessPhone, estimateRental, freeUnits, getRates, whatsappUrl } from "@/lib/config";
 
 // Date as an India-time "YYYY-MM-DDTHH:mm" string.
 const indiaTime = (ms) => new Date(ms + 5.5 * 36e5).toISOString().slice(0, 16);
@@ -13,6 +14,13 @@ export default function Booking({ models, busy, live }) {
   const [pickup, setPickup] = useState("");
   const [dropoff, setDropoff] = useState("");
   const [now, setNow] = useState("");
+  const [away, setAway] = useState(false);
+
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting));
+    watcher.observe(document.getElementById("book"));
+    return () => watcher.disconnect();
+  }, []);
 
   useEffect(() => {
     const tomorrow = indiaTime(Date.now() + 864e5).slice(0, 10);
@@ -43,7 +51,7 @@ export default function Booking({ models, busy, live }) {
   function bookNow(model) {
     setName(model);
     document.getElementById("book").scrollIntoView();
-    document.getElementById("vehicle").focus({ preventScroll: true });
+    document.querySelector('input[name="vehicle"]:checked')?.focus({ preventScroll: true });
   }
 
   const from = Math.min(...models.filter(getRates).map((m) => getRates(m).weekday));
@@ -58,10 +66,15 @@ export default function Booking({ models, busy, live }) {
           </div>
           <div className="estimator" id="book">
             <h2>Book your ride</h2>
-            <label htmlFor="vehicle">Vehicle</label>
-            <select id="vehicle" value={name} onChange={(e) => setName(e.target.value)}>
-              {models.map((m) => <option key={m.name}>{m.name}</option>)}
-            </select>
+            <fieldset className="picker">
+              <legend>Vehicle</legend>
+              {models.map((m) => (
+                <label key={m.name}>
+                  <input type="radio" name="vehicle" value={m.name} checked={m.name === name} onChange={() => setName(m.name)} />
+                  <span>{m.name}</span>
+                </label>
+              ))}
+            </fieldset>
             <div className="estimator-times">
               <div>
                 <label htmlFor="pickup">Pickup (India time)</label>
@@ -71,6 +84,12 @@ export default function Booking({ models, busy, live }) {
                 <label htmlFor="dropoff">Return (India time)</label>
                 <input id="dropoff" type="datetime-local" min={pickup || now} value={dropoff} onChange={(e) => setDropoff(e.target.value)} />
               </div>
+            </div>
+            <div className="durations" role="group" aria-label="Quick rental length">
+              {[[4, "4 hours"], [8, "8 hours"], [24, "1 day"], [48, "2 days"]].map(([h, text]) => (
+                <button type="button" key={h} aria-pressed={result?.hours === h} disabled={!pickup}
+                  onClick={() => setDropoff(indiaTime(Date.parse(pickup + ":00+05:30") + h * 36e5))}>{text}</button>
+              ))}
             </div>
             <output className="estimate" aria-live="polite">
               {error ? <span className="estimate-error">{error}</span>
@@ -108,6 +127,17 @@ export default function Booking({ models, busy, live }) {
           );
         })}
       </section>
+
+      {away && (
+        <div className="dock">
+          <div>
+            <strong>{vehicle.name}</strong>
+            <span>{!error && result && result.total !== null ? rupees(result.total) + " for " + result.hours + " h" : "Price on request"}</span>
+          </div>
+          <a className="btn btn-line" href={"tel:" + businessPhone} aria-label="Call us"><Phone size={20} aria-hidden="true" /></a>
+          <button className="btn btn-lime" onClick={() => bookNow(vehicle.name)}>Book</button>
+        </div>
+      )}
     </>
   );
 }

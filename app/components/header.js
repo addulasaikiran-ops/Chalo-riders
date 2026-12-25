@@ -11,7 +11,8 @@ export default function Header() {
     if (!open) return;
     const close = (e) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", close); document.body.style.overflow = ""; };
   }, [open]);
 
   return (
