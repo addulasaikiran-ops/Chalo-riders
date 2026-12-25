@@ -95,16 +95,6 @@ details p{margin:12px 0 0}
 .lost{min-height:70vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:24px}
 .lost h1{font-size:clamp(48px,11vw,140px)}
 
-.picker{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
-.picker legend{font-size:15px;font-weight:700;margin-bottom:8px;padding:0}
-.estimator .picker label{margin:0;position:relative}
-.picker input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-.picker span,.durations button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border-radius:12px;border:2px solid #d5ded9;background:var(--white);color:var(--ink);font-weight:700;font-size:15px}
-.picker input:checked+span{background:var(--forest);border-color:var(--forest);color:var(--white)}
-.picker input:focus-visible+span{outline:3px solid #4d8f22;outline-offset:2px}
-.durations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
-.durations button{padding:0 4px;cursor:pointer;font-family:inherit}
-.durations button[aria-pressed=true]{background:var(--lime);border-color:var(--lime)}
 .dock{display:none}
 @media(max-width:700px){
 body{font-size:16px}
@@ -114,8 +104,6 @@ body{font-size:16px}
 .hero p{font-size:17px;margin-top:12px}
 .estimator{padding:16px;border-radius:20px}
 .estimator h2{font-size:26px;margin-bottom:4px}
-.picker{display:grid;grid-template-columns:1fr 1fr}
-.picker span{height:100%;padding:6px 8px;text-align:center;line-height:1.2}
 .estimate{min-height:80px}
 .section{padding-block:56px}
 h2{font-size:34px}

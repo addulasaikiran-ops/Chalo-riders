@@ -51,7 +51,7 @@ export default function Booking({ models, busy, live }) {
   function bookNow(model) {
     setName(model);
     document.getElementById("book").scrollIntoView();
-    document.querySelector('input[name="vehicle"]:checked')?.focus({ preventScroll: true });
+    document.getElementById("vehicle").focus({ preventScroll: true });
   }
 
   const from = Math.min(...models.filter(getRates).map((m) => getRates(m).weekday));
@@ -66,15 +66,10 @@ export default function Booking({ models, busy, live }) {
           </div>
           <div className="estimator" id="book">
             <h2>Book your ride</h2>
-            <fieldset className="picker">
-              <legend>Vehicle</legend>
-              {models.map((m) => (
-                <label key={m.name}>
-                  <input type="radio" name="vehicle" value={m.name} checked={m.name === name} onChange={() => setName(m.name)} />
-                  <span>{m.name}</span>
-                </label>
-              ))}
-            </fieldset>
+            <label htmlFor="vehicle">Vehicle</label>
+            <select id="vehicle" value={name} onChange={(e) => setName(e.target.value)}>
+              {models.map((m) => <option key={m.name}>{m.name}</option>)}
+            </select>
             <div className="estimator-times">
               <div>
                 <label htmlFor="pickup">Pickup (India time)</label>
@@ -84,12 +79,6 @@ export default function Booking({ models, busy, live }) {
                 <label htmlFor="dropoff">Return (India time)</label>
                 <input id="dropoff" type="datetime-local" min={pickup || now} value={dropoff} onChange={(e) => setDropoff(e.target.value)} />
               </div>
-            </div>
-            <div className="durations" role="group" aria-label="Quick rental length">
-              {[[4, "4 hours"], [8, "8 hours"], [24, "1 day"], [48, "2 days"]].map(([h, text]) => (
-                <button type="button" key={h} aria-pressed={result?.hours === h} disabled={!pickup}
-                  onClick={() => setDropoff(indiaTime(Date.parse(pickup + ":00+05:30") + h * 36e5))}>{text}</button>
-              ))}
             </div>
             <output className="estimate" aria-live="polite">
               {error ? <span className="estimate-error">{error}</span>
