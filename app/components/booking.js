@@ -92,10 +92,7 @@ export default function Booking({ models, busy, live }) {
           const c = check(v);
           return (
             <article className="vehicle" key={v.name}>
-              <figure className={"vehicle-picture" + (v.photo ? " photo" : "")}>
-                <img src={v.image} alt={v.imageAlt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-                {v.credit && <figcaption><a href={v.credit.url} target="_blank" rel="noreferrer">{v.credit.text}</a></figcaption>}
-              </figure>
+              <div className={"vehicle-picture" + (v.photo ? " photo" : "") + (v.wide ? " wide" : "")}><img src={v.image} alt={v.imageAlt} loading="lazy" decoding="async" referrerPolicy="no-referrer" /></div>
               <div>
                 <h3>{v.name}</h3>
                 <p className={"availability" + (c.free === 0 ? " booked" : c.free ? " free" : "")}>
