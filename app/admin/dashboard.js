@@ -21,7 +21,7 @@ function StatusForm({ action, id, status, children, primary, confirmText }) {
   );
 }
 
-export default function Dashboard({ admin, vehicles, active, history, filter, today, error, actions }) {
+export default function Dashboard({ admin, vehicles, active, history, filter, today, error, actions, models, ratesReady }) {
   const available = vehicles.filter((v) => v.status === "available");
   const pending = active.filter((b) => b.status === "pending");
   const confirmed = active.filter((b) => b.status === "confirmed");
@@ -35,7 +35,7 @@ export default function Dashboard({ admin, vehicles, active, history, filter, to
     <div className="ad">
       <header className="ad-bar">
         <Link className="ad-brand" href="/">chalo riders</Link>
-        <nav aria-label="Dashboard"><a href="#bookings">Bookings</a><a href="#new">New booking</a><a href="#fleet">Fleet</a></nav>
+        <nav aria-label="Dashboard"><a href="#bookings">Bookings</a><a href="#new">New booking</a><a href="#fleet">Fleet</a><a href="#prices">Prices</a></nav>
         <div className="ad-user"><span>{admin.display_name || admin.role}</span><LogoutButton /></div>
       </header>
 
@@ -96,6 +96,21 @@ export default function Dashboard({ admin, vehicles, active, history, filter, to
                 <label>Return date<input name="end_date" type="date" required /></label>
                 <SubmitButton className="ad-btn ad-primary wide" disabled={!available.length}>Add booking</SubmitButton>
               </form>
+            </section>
+
+            <section className="ad-panel" id="prices">
+              <h2>Prices per hour (₹)</h2>
+              {!ratesReady && <p className="form-error">To edit prices, first run supabase/migrations/202612240002_rates_and_availability.sql in Supabase.</p>}
+              <p>Leave both boxes empty to show &quot;Price on request&quot;.</p>
+              {models.map((m) => (
+                <form key={m.name + (m.rates ? m.rates.weekday + "-" + m.rates.weekend : "")} action={actions.updateRates} className="ad-price">
+                  <input type="hidden" name="model" value={m.name} />
+                  <strong>{m.name}</strong>
+                  <label>Weekday<input name="weekday_rate" type="number" min="1" max="100000" step="1" inputMode="numeric" defaultValue={m.rates?.weekday ?? ""} /></label>
+                  <label>Weekend<input name="weekend_rate" type="number" min="1" max="100000" step="1" inputMode="numeric" defaultValue={m.rates?.weekend ?? ""} /></label>
+                  <SubmitButton disabled={!ratesReady}>Save</SubmitButton>
+                </form>
+              ))}
             </section>
 
             <section className="ad-panel" id="fleet">

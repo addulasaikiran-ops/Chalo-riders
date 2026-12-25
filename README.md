@@ -31,11 +31,14 @@ Target project: https://supabase.com/dashboard/project/jpfpeotbpqlqzafquuat
 1. Ensure the Supabase account connected to ChatGPT has access to the target project. The currently connected Supabase accounts do not list this project, so no database changes have been made yet.
 2. Copy the project's publishable key from Project Settings → API Keys (or Connect) into `.env.local`. Never use a service-role/secret key in browser code or a NEXT_PUBLIC variable.
 3. Create the owner email/password user in Supabase Auth. Disable public signups if only invited admins should enter.
-4. Review and apply `supabase/migrations/202612240001_initial_schema.sql` in the SQL Editor. This migration is additive and seeds the five fleet records without overwriting existing IDs.
+4. Review and apply `supabase/migrations/202612240001_initial_schema.sql` (then the second migration below) in the SQL Editor. This migration is additive and seeds the five fleet records without overwriting existing IDs.
 5. Copy the owner Auth UUID and run the final INSERT statement in the migration comments with that UUID and role `owner`.
 6. Sign in at `/admin/login`.
 
 The server verifies the signed-in user's claims and checks the `admin_users` allowlist. RLS separately restricts database access. A hidden dashboard URL is not the security boundary.
+
+## Prices and availability
+Also run `supabase/migrations/202612240002_rates_and_availability.sql`. After that, edit prices at `/admin` and vehicle cards show Available or Booked from your booking records. Without it the site uses the default prices and asks visitors to check availability.
 
 ## WhatsApp
 Configured number: **+91 91770 4364** (WhatsApp link digits: `919177704364`). Change `NEXT_PUBLIC_WHATSAPP_NUMBER` in `.env.local` if the business number changes.

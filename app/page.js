@@ -1,62 +1,41 @@
-import { fleet, groupFleet, getRates, whatsappUrl, businessLocation, businessPhone } from "@/lib/config";
+import { fleet, getRates, withRates, whatsappUrl, businessLocation, businessPhone } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
-import Estimator from "./components/estimator";
+import Header from "./components/header";
+import Booking from "./components/booking";
 
 export const dynamic = "force-dynamic";
 
 const ask = (text) => whatsappUrl("Hi Chalo Riders! " + text);
 
-export default async function HomePage() {
-  let available = fleet;
+async function loadShop() {
   const supabase = await createClient();
+  let on = null, busy = null, rates = [];
   if (supabase) {
-    const { data } = await supabase.from("vehicles").select("id").eq("status", "available");
-    if (data) available = fleet.filter((v) => data.some((row) => row.id === v.id));
+    const [v, b, r] = await Promise.all([
+      supabase.from("vehicles").select("id").eq("status", "available"),
+      supabase.rpc("busy_dates"),
+      supabase.from("model_rates").select("model,weekday_rate,weekend_rate"),
+    ]);
+    on = v.data; busy = b.data; rates = r.data || [];
   }
-  const models = groupFleet(available);
-  const priced = groupFleet(fleet).filter(getRates);
+  const units = withRates(fleet, rates).map((u) => ({ ...u, enabled: on ? on.some((row) => row.id === u.id) : true }));
+  const models = [...new Set(units.map((u) => u.name))].map((name) => {
+    const own = units.filter((u) => u.name === name);
+    return { ...own[0], units: own };
+  });
+  return { models, busy: busy || [], live: Boolean(on && busy) };
+}
+
+export default async function HomePage() {
+  const shop = await loadShop();
 
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <header className="site-header wrap">
-        <a className="brand" href="#">chalo riders</a>
-        <nav aria-label="Main"><a href="#fleet">Vehicles</a><a href="#rates">Rates</a><a href="#booking">Booking</a></nav>
-        <a className="btn btn-dark" href={ask("I want to rent a vehicle.")} target="_blank" rel="noreferrer">WhatsApp us</a>
-      </header>
+      <Header />
 
       <main id="main">
-        <section className="hero">
-          <div className="wrap hero-grid">
-            <div>
-              <h1>Rent a scooter, bike or Thar</h1>
-              <p>Pick your times, see the price, and book with us on WhatsApp. Scooters start at ₹80 an hour.</p>
-            </div>
-            {models.length ? <Estimator models={models} /> : (
-              <div className="estimator"><h2>All vehicles are out</h2><a className="btn btn-lime" href={ask("When is a vehicle next available?")} target="_blank" rel="noreferrer">Ask when one is free</a></div>
-            )}
-          </div>
-        </section>
-
-        <section className="section wrap" id="fleet">
-          <h2>Our vehicles</h2>
-          {!models.length && <p>Nothing is marked available right now.</p>}
-          {models.map((v) => {
-            const rates = getRates(v);
-            return (
-              <article className="vehicle" key={v.name}>
-                <div className="vehicle-picture"><img src={v.image} alt={v.imageAlt} loading="lazy" decoding="async" referrerPolicy="no-referrer" /></div>
-                <div>
-                  <h3>{v.name}</h3>
-                  <p>{v.description}</p>
-                  <p className="vehicle-facts">{v.seats} seats{v.transmission ? ", " + v.transmission.toLowerCase() : ""}{v.units > 1 ? ", " + v.units + " available" : ""}</p>
-                  <p className="vehicle-price">{rates ? "₹" + rates.weekday + " an hour" : "Price on request"}</p>
-                  <a className="btn btn-dark" href={ask("Is the " + v.name + " available? Please share price and terms.")} target="_blank" rel="noreferrer">Ask about the {v.name}</a>
-                </div>
-              </article>
-            );
-          })}
-        </section>
+        <Booking {...shop} />
 
         <section className="section wrap split" id="rates">
           <div>
@@ -66,8 +45,7 @@ export default async function HomePage() {
           <table>
             <thead><tr><th scope="col">Vehicle</th><th scope="col">Weekdays</th><th scope="col">Weekends</th></tr></thead>
             <tbody>
-              {priced.map((v) => <tr key={v.name}><th scope="row">{v.name}</th><td>₹{getRates(v).weekday}</td><td>₹{getRates(v).weekend}</td></tr>)}
-              <tr><th scope="row">Mahindra Thar</th><td colSpan={2}>On request</td></tr>
+              {shop.models.map((v) => <tr key={v.name}><th scope="row">{v.name}</th>{getRates(v) ? <><td>₹{getRates(v).weekday}</td><td>₹{getRates(v).weekend}</td></> : <td colSpan={2}>On request</td>}</tr>)}
             </tbody>
           </table>
         </section>
@@ -76,7 +54,7 @@ export default async function HomePage() {
           <div className="wrap">
             <h2>How booking works</h2>
             <ol>
-              <li><h3>Send your times</h3><p>Use the price box above, or message us with the vehicle and dates you want.</p></li>
+              <li><h3>Send your times</h3><p>Use the booking box at the top, or message us with the vehicle and dates you want.</p></li>
               <li><h3>Get confirmation</h3><p>We reply with availability, the total price, the documents to bring and the pickup point.</p></li>
               <li><h3>Collect and ride</h3><p>Check the rental terms, show your documents and take the keys.</p></li>
             </ol>
@@ -98,7 +76,7 @@ export default async function HomePage() {
           <p className="footer-name">chalo riders</p>
           <p>
             <a href={ask("I have a question.")} target="_blank" rel="noreferrer">WhatsApp</a>
-            {businessPhone && <a href={"tel:" + businessPhone}>{businessPhone}</a>}
+            <a href={"tel:" + businessPhone}>{businessPhone}</a>
             <a href="/admin/login">Admin</a>
             <span>© {new Date().getFullYear()} Chalo Riders</span>
           </p>
