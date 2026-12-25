@@ -53,7 +53,7 @@ export default function Booking({ models, busy, live }) {
       <section className="hero">
         <div className="wrap hero-grid">
           <div>
-            <h1>Rent a scooter, bike or Thar</h1>
+            <h1>Rent a scooter, bike or car</h1>
             <p>Pick your dates, see the price, and book on WhatsApp.{Number.isFinite(from) ? " From " + rupees(from) + " an hour." : ""}</p>
           </div>
           <div className="estimator" id="book">
@@ -92,7 +92,10 @@ export default function Booking({ models, busy, live }) {
           const c = check(v);
           return (
             <article className="vehicle" key={v.name}>
-              <div className="vehicle-picture"><img src={v.image} alt={v.imageAlt} loading="lazy" decoding="async" referrerPolicy="no-referrer" /></div>
+              <figure className={"vehicle-picture" + (v.photo ? " photo" : "")}>
+                <img src={v.image} alt={v.imageAlt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                {v.credit && <figcaption><a href={v.credit.url} target="_blank" rel="noreferrer">{v.credit.text}</a></figcaption>}
+              </figure>
               <div>
                 <h3>{v.name}</h3>
                 <p className={"availability" + (c.free === 0 ? " booked" : c.free ? " free" : "")}>
